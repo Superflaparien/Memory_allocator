@@ -1,0 +1,134 @@
+{
+  "tests": [
+    {
+      "name": "Exercise 1 Test 1",
+      "setup": "",
+      "run": "./build/timeout.sh ./build/tests/tests-ex01/test-ex01-1.exe 10",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 3
+    },
+    {
+      "name": "Exercise 1 Test 2 (Hidden)",
+      "setup": "",
+      "run": "./build/timeout.sh ./build/tests/tests-ex01/test-ex01-2.exe 10",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 1
+    },
+    {
+      "name": "Exercise 2 Test 1",
+      "setup": "",
+      "run": "./build/timeout.sh ./build/tests/tests-ex02/test-ex02-1.exe 10",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 3
+    },
+    {
+      "name": "Exercise 3 Test 1",
+      "setup": "",
+      "run": "./build/timeout.sh ./build/tests/tests-ex03/test-ex03-1.exe 10",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 3
+    },
+    {
+      "name": "Exercise 3 Test 2 (Hidden)",
+      "setup": "",
+      "run": "./build/timeout.sh ./build/tests/tests-ex03/test-ex03-2.exe 10",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 2
+    },
+    {
+      "name": "Exercise 3 Test 3 (Hidden)",
+      "setup": "",
+      "run": "./build/timeout.sh ./build/tests/tests-ex03/test-ex03-3.exe 10",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 2
+    },
+    {
+      "name": "Exercise 4 Basic",
+      "setup": "",
+      "run": "./build/timeout.sh ./build/tests/tests-ex04/test-ex04-1.exe 10",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 4
+    },
+    {
+      "name": "Exercise 4 Test 2 (Hidden)",
+      "setup": "",
+      "run": "./build/timeout.sh ./build/tests/tests-ex04/test-ex04-2.exe 10",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 1
+    },
+    {
+      "name": "Exercise 4 Test 3 (Hidden)",
+      "setup": "",
+      "run": "./build/timeout.sh ./build/tests/tests-ex04/test-ex04-3.exe 10",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 1
+    },
+    {
+      "name": "Trace Test 1",
+      "setup": "",
+      "run": "/bin/bash -c 'pushd build && ./timeout.sh ./tests/tests-traces/test-traces-1.exe 60'",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 60,
+      "points": 3
+    },
+    {
+      "name": "Trace Test 2",
+      "setup": "",
+      "run": "/bin/bash -c 'pushd build && ./timeout.sh ./tests/tests-traces/test-traces-2.exe 60'",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 60,
+      "points": 3
+    },
+    {
+      "name": "Trace Test 3 (Hidden)",
+      "setup": "",
+      "run": "/bin/bash -c 'pushd build && ./timeout.sh ./tests/tests-traces/test-traces-3.exe 60'",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 60,
+      "points": 2
+    },
+    {
+      "name": "Trace Test 4 (Hidden)",
+      "setup": "",
+      "run": "/bin/bash -c 'pushd build && ./timeout.sh ./tests/tests-traces/test-traces-4.exe 60'",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 60,
+      "points": 2
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+obj/*
+bin/
+*.o
+.vscode/
+tests/tests-ex0[0-9]/test-ex0[0-9]-[0-9]
+tests/tests-traces/test-traces-[0-9]
+tests/tests-single/test-single-[0-9]
+lib/*.o
+.cache/
+compile_commands.json
