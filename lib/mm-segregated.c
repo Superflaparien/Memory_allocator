@@ -122,13 +122,13 @@ int mm_init(void) {
 
 
     // Set up the prologue header and footer
-    PUT(free_list + FREELIST_SIZE * DSIZE, PACK(WSIZE, 3));          // Prologue header
-    PUT(free_list + WSIZE + 9*DSIZE + CHUNKSIZE, PACK(WSIZE, 1));  // Epilogue Header
+    PUT((free_list + FREELIST_SIZE * DSIZE), PACK(WSIZE, 3));          // Prologue header
+    PUT((free_list + WSIZE + 9*DSIZE + CHUNKSIZE), PACK(WSIZE, 1));  // Epilogue Header
 
 
     for (int i = 0; i < FREELIST_SIZE; i++)
     {
-      PUT(free_list + i * DSIZE, NULL);
+      PUT((free_list + i * DSIZE), NULL);
     }
     
 
@@ -143,7 +143,8 @@ int mm_init(void) {
     // Set the NEXT POINTER of the first free block to NULL
     SET_NEXT_FREE_BLOCK(first_free_block, NULL);
 
-    PUT(free_list + 8*DSIZE, first_free_block);
+    SET_NEXT_FREE_BLOCK(free_list + 8*DSIZE, first_free_block);
+
 
     return 0;
 }
