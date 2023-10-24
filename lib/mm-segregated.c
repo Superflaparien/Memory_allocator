@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <math.h>
 
 #include "memlib.h"
 #include "mm.h"
@@ -107,6 +108,8 @@
 char *free_list; /* begin of free list header */
 /* end private global variables */
 
+
+
 /* Exercise 1 */
 int mm_init(void) {
     // Calculate the size needed for the initial heap
@@ -152,10 +155,112 @@ int mm_init(void) {
 
 
 /* Exercise 2 */
+void setBlockInCorrectList(void *bp);
+void removeBlockFromList(void *bp);
+void fuseBlockWithNext(void *bp);
+
 void *
 coalesce (void *bp)
 {
-  return bp;
+  int study_case;
+
+  int isNextBlockAllocated = GET_ALLOC(HEADER_POINTER(NEXT_BLKP(bp)));
+  int isPrevBlockAllocated = GET_PREV_ALLOC(HEADER_POINTER(bp));
+  if (isPrevBlockAllocated) {
+    if (isNextBlockAllocated) 
+    {study_case = 4;}else 
+    {study_case = 3;}
+  } else {
+    if(isNextBlockAllocated) 
+    {study_case = 2;} else 
+    {study_case = 1;}
+  }
+
+  void *prev;
+
+  switch (study_case)
+  {
+  case 1:
+    setBlockInCorrectList(bp);
+    return bp;
+  case 2:
+    removeBlockFromList(NEXT_BLKP(bp));
+    fuseBlockWithNext(bp);
+    setBlockInCorrectList(bp);
+
+    return bp;
+  case 3:
+    prev = PREV_BLKP(bp);
+
+    removeBlockFromList(prev);
+    fuseBlockWithNext(prev);
+    setBlockInCorrectList(prev);
+    
+    return prev;
+    break;
+  case 4:
+    removeBlockFromList(NEXT_BLKP(bp));
+    fuseBlockWithNext(bp);
+
+    prev = PREV_BLKP(bp);
+    
+    removeBlockFromList(prev);
+    fuseBlockWithNext(prev);
+    setBlockInCorrectList(prev);
+
+    return prev;
+    break;
+  default:
+  printf("ERROR COALESCE STUDY CASE\n");
+    break;
+  }
+  return NULL;
+}
+
+
+
+void setBlockInCorrectList(void *bp) {
+  int size = GET_SIZE(HEADER_POINTER(bp));
+  int i = MIN(FREELIST_SIZE-1, (int) (log(size)/log(2) - 4));
+
+  SET_NEXT_FREE_BLOCK(bp, GET_NEXT_FREE_BLOCK(free_list + i*DSIZE));
+  SET_NEXT_FREE_BLOCK(free_list + i*DSIZE, bp);
+
+
+  // SET_NEXT_FREE_BLOCK(free_list + 8*DSIZE, first_free_block);
+}
+
+void removeBlockFromList(void *bp){
+  int size = GET_SIZE(HEADER_POINTER(bp));
+  int i = MIN(FREELIST_SIZE-1, (int) (log(size)/log(2) - 4));
+
+  printf("size = %d, index = %d\n", size, i);
+
+  void *prevBlock = free_list + i * DSIZE;
+  int found = 0;
+
+  for(void *block = GET_NEXT_FREE_BLOCK(free_list + i * DSIZE); 
+      !(block == NULL || found);
+      block = GET_NEXT_FREE_BLOCK(block)) 
+      {
+        if (GET_NEXT_FREE_BLOCK(block) == bp) {
+          prevBlock == block;
+          found = 1;
+        }
+      }
+  
+  if (found == 0) {printf("REMOVE BLOCK FROM LIST ERROR \n");}
+
+  SET_NEXT_FREE_BLOCK(prevBlock, GET_NEXT_FREE_BLOCK(bp));
+
+}
+
+void fuseBlockWithNext(void *bp){
+  int header = GET_SIZE(HEADER_POINTER(bp)) + GET_SIZE(HEADER_POINTER(NEXT_BLKP(bp))) + GET_PREV_ALLOC(HEADER_POINTER(bp));
+  int footer = GET_SIZE(HEADER_POINTER(bp)) + GET_SIZE(HEADER_POINTER(NEXT_BLKP(bp)));
+
+  PUT(HEADER_POINTER(bp), header);
+  PUT(FOOTER_POINTER(bp), footer);
 }
 
 
