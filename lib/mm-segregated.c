@@ -122,8 +122,8 @@ int mm_init(void) {
 
 
     // Set up the prologue header and footer
-    PUT((free_list + FREELIST_SIZE * DSIZE), PACK(WSIZE, 3));          // Prologue header
-    PUT((free_list + WSIZE + 9*DSIZE + CHUNKSIZE), PACK(WSIZE, 1));  // Epilogue Header
+    PUT((free_list + FREELIST_SIZE * DSIZE), 3);          // Prologue header
+    PUT((free_list + WSIZE + FREELIST_SIZE*DSIZE + CHUNKSIZE), 1);  // Epilogue Header
 
 
     for (int i = 0; i < FREELIST_SIZE; i++)
