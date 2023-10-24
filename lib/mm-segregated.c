@@ -108,11 +108,46 @@ char *free_list; /* begin of free list header */
 /* end private global variables */
 
 /* Exercise 1 */
-int
-mm_init (void)
-{
-  return 0;
+int mm_init(void) {
+    // Calculate the size needed for the initial heap
+    int init_size = 2 * WSIZE + (FREELIST_SIZE * DSIZE) + CHUNKSIZE;
+
+    // Extend the heap
+    free_list = mem_sbrk(init_size);
+
+    // Check for errors from mem_sbrk
+    if (free_list == PERROR) {
+        return -1;
+    }
+
+
+    // Set up the prologue header and footer
+    PUT(free_list + FREELIST_SIZE * DSIZE, PACK(WSIZE, 3));          // Prologue header
+    PUT(free_list + WSIZE + 9*DSIZE + CHUNKSIZE, PACK(WSIZE, 1));  // Epilogue Header
+
+
+    for (int i = 0; i < FREELIST_SIZE; i++)
+    {
+      PUT(free_list + i * DSIZE, NULL);
+    }
+    
+
+
+    // Initialize the first free block and its entry
+    char *first_free_block = free_list + FREELIST_SIZE * DSIZE + 2 * WSIZE;
+    size_t first_free_size = CHUNKSIZE;
+    PUT(HEADER_POINTER(first_free_block), PACK(first_free_size, 2));  // Free block header
+
+    PUT(FOOTER_POINTER(first_free_block), PACK(first_free_size, 0));  // Free block footer
+
+    // Set the NEXT POINTER of the first free block to NULL
+    SET_NEXT_FREE_BLOCK(first_free_block, NULL);
+
+    PUT(free_list + 8*DSIZE, first_free_block);
+
+    return 0;
 }
+
 
 
 /* Exercise 2 */
