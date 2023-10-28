@@ -219,8 +219,6 @@ coalesce (void *bp)
   return NULL;
 }
 
-
-
 void setBlockInCorrectList(void *bp) {
   int size = GET_SIZE(HEADER_POINTER(bp));
   int i = MIN(FREELIST_SIZE-1, (int) (log(size)/log(2) - 4));
@@ -267,11 +265,60 @@ void fuseBlockWithNext(void *bp){
 
 
 /* Exercise 3 */
+
+void *get_allocated_space(size_t size, int list_index);
+
 void *
 malloc (size_t size)
 {
-  return NULL;
+  if (size == 0) return NULL;
+  size += WSIZE;
+  size = ALIGN(MAX(MINSIZE, size + WSIZE));  
+
+  int list_id = MIN(FREELIST_SIZE-1, (int) (log(size)/log(2) - 4));
+
+  void *candidate_bp = NULL;
+
+  while (list_id < FREELIST_SIZE && candidate_bp == NULL)
+  {
+    candidate_bp = get_allocated_space(size, list_id);
+
+    list_id++;
+  }
+  
+  if (candidate_bp == NULL)
+  {
+    size_t alloc_size = MAX(size, CHUNKSIZE);
+    void *heap_end = mem_sbrk(alloc_size);
+    if (heap_end == (void*)-1) {return NULL;}
+    candidate_bp = heap_end;
+
+    //Previous Epilogue header becomes new block Header
+    PUT(HEADER_POINTER(heap_end), 
+      PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(heap_end)) + 1));
+    
+    //New block footer
+    PUT((heap_end + alloc_size - 2*WSIZE), 
+      PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(heap_end)) + 1));
+
+    coalesce(candidate_bp);
+  }
+  
+  return candidate_bp;
 }
+
+
+void *get_allocated_space(size_t size, int list_index){
+  char *bp = GET_NEXT_FREE_BLOCK(free_list + list_index * DSIZE);
+
+  while (bp != NULL && GET_SIZE(HEADER_POINTER(bp)) < size)
+  {
+    bp = GET_NEXT_FREE_BLOCK(bp);
+  }
+  
+  return bp;
+}
+
 
 /* Exercise 4 */
 void
