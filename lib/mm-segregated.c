@@ -168,15 +168,17 @@ coalesce (void *bp)
   int isPrevBlockAllocated = GET_PREV_ALLOC(HEADER_POINTER(bp));
   if (isPrevBlockAllocated) {
     if (isNextBlockAllocated) 
-    {study_case = 4;}else 
-    {study_case = 3;}
+    {study_case = 1;}else 
+    {study_case = 2;}
   } else {
     if(isNextBlockAllocated) 
-    {study_case = 2;} else 
-    {study_case = 1;}
+    {study_case = 3;} else 
+    {study_case = 4;}
   }
 
   void *prev;
+
+  printf("Case %d\n", study_case);
 
   switch (study_case)
   {
@@ -232,9 +234,7 @@ void setBlockInCorrectList(void *bp) {
 
 void removeBlockFromList(void *bp){
   int size = GET_SIZE(HEADER_POINTER(bp));
-  int i = MIN(FREELIST_SIZE-1, (int) (log(size)/log(2) - 4));
-
-  printf("size = %d, index = %d\n", size, i);
+  int i = MIN(FREELIST_SIZE-1, (int) (floor(log(size)/log(2)) - 4));
 
   void *prevBlock = free_list + i * DSIZE;
   int found = 0;
@@ -252,6 +252,8 @@ void removeBlockFromList(void *bp){
   if (found == 0) {printf("REMOVE BLOCK FROM LIST ERROR \n");}
 
   SET_NEXT_FREE_BLOCK(prevBlock, GET_NEXT_FREE_BLOCK(bp));
+
+  printf("IN PROGRAM : free_list + i * DSIZE = %p\n", (free_list + i * DSIZE));
 
 }
 

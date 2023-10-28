@@ -43,7 +43,7 @@ TEST (unittest, coalesce_1)
   PUT (HDRP (b), PACK (s2, 2));
   PUT (FTRP (b), PACK (s2, 0));
   int i = help_func (s2);
-  printf("i = %d\n", i );
+  printf("free_list + i * DSIZE = %p\n", (free_list + i * DSIZE));
 
   /* Test */
   void *ret = coalesce (b);
