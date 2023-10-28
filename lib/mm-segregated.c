@@ -249,11 +249,11 @@ void removeBlockFromList(void *bp){
         }
       }
   
-  if (found == 0) {printf("REMOVE BLOCK FROM LIST ERROR \n");}
+  //if (found == 0) {printf("REMOVE BLOCK FROM LIST ERROR \n");}
 
   SET_NEXT_FREE_BLOCK(prevBlock, GET_NEXT_FREE_BLOCK(bp));
 
-  printf("IN PROGRAM : free_list + i * DSIZE = %p\n", (free_list + i * DSIZE));
+  //printf("IN PROGRAM : free_list + i * DSIZE = %p\n", (free_list + i * DSIZE));
 
 }
 
