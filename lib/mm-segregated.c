@@ -294,8 +294,8 @@ malloc (size_t size)
     candidate_bp = heap_end;
 
     // //Previous Epilogue header becomes new block Header
-    // PUT(HEADER_POINTER(candidate_bp), 
-    //   PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 1));
+    PUT(HEADER_POINTER(candidate_bp), 
+      PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 1));
 
     //New Epilogue Header
     PUT((candidate_bp + alloc_size - WSIZE), 1);
