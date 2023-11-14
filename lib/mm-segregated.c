@@ -335,7 +335,7 @@ malloc (size_t size)
 
   //The prev bit of the next block should be set to 1.
   char* next_block_header = HEADER_POINTER(NEXT_BLKP(candidate_bp));
-  PUT(next_block_header, PACK(GET_SIZE(next_block_header), GET_ALLOC(next_block_header) + 2));
+  PUT(next_block_header, PACK(GET_SIZE(next_block_header), GET_ALLOC(next_block_header) + 0x2));
   
   
   return candidate_bp;
