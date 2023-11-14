@@ -275,7 +275,7 @@ malloc (size_t size)
 
   size_t adjusted_size = ALIGN(MAX(MINSIZE, size + WSIZE));
 
-  int list_id = MIN(FREELIST_SIZE-1, (int) (log(adjusted_size)/log(2) - 4));
+  int list_id = MIN(FREELIST_SIZE-1, (int) (log(adjusted_size)/log(2) - 4)); //TOWAS log(size)
 
   void *candidate_bp = NULL;
 
@@ -293,9 +293,9 @@ malloc (size_t size)
     if (heap_end == (void*)-1) {return NULL;}
     candidate_bp = heap_end;
 
-    // //Previous Epilogue header becomes new block Header
-    // PUT(HEADER_POINTER(candidate_bp), 
-    //   PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 1));
+    //Previous Epilogue header becomes new block Header
+    PUT(HEADER_POINTER(candidate_bp), 
+      PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 1));
 
     //New Epilogue Header
     PUT((candidate_bp + alloc_size - WSIZE), 1);
