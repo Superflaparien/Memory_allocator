@@ -306,7 +306,7 @@ malloc (size_t size)
     removeBlockFromList(candidate_bp);
   }
 
-  if (GET_SIZE(HEADER_POINTER(candidate_bp)) > adjusted_size + MINSIZE)
+  if (GET_SIZE(HEADER_POINTER(candidate_bp)) >= adjusted_size + MINSIZE)
   {
     size_t total_size_before_split = GET_SIZE(HEADER_POINTER(candidate_bp));
     //SPLIT
