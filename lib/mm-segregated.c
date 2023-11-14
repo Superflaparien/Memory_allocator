@@ -273,9 +273,9 @@ malloc (size_t size)
 {
   if (size == 0) return NULL;
 
-  size_t adjusted_size = ALIGN(MAX(MINSIZE, size + WSIZE));;
+  size_t adjusted_size = ALIGN(MAX(MINSIZE, size + WSIZE));
 
-  int list_id = MIN(FREELIST_SIZE-1, (int) (log(size)/log(2) - 4));
+  int list_id = MIN(FREELIST_SIZE-1, (int) (log(adjusted_size)/log(2) - 4));
 
   void *candidate_bp = NULL;
 
