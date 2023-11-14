@@ -279,15 +279,20 @@ malloc (size_t size)
 
   void *candidate_bp = NULL;
 
+  printf("size = %ld \n", size);
+
   while (list_id < FREELIST_SIZE && candidate_bp == NULL)
   {
     candidate_bp = get_allocated_space(adjusted_size, list_id);
 
+
+    printf("list = %d\n", list_id);
     list_id++;
   }
   
   if (candidate_bp == NULL)
   {
+    printf("NO CANDIDATES FOUND");
     size_t alloc_size = MAX(adjusted_size, CHUNKSIZE);
     void *heap_end = mem_sbrk(alloc_size);
     if (heap_end == (void*)-1) {return NULL;}
@@ -325,7 +330,7 @@ malloc (size_t size)
   } else{
     //If the free block is not split, the HEADER needs to be updated to turn a free block to an allocated block. 
     PUT(HEADER_POINTER(candidate_bp), 
-      PACK(GET_SIZE(candidate_bp), GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 1));
+      PACK(GET_SIZE(candidate_bp), GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 0x1));
   }
 
   //The prev bit of the next block should be set to 1.
