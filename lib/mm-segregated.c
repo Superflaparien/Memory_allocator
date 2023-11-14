@@ -178,7 +178,7 @@ coalesce (void *bp)
 
   void *prev;
 
-  printf("Case %d\n", study_case);
+  //printf("Case %d\n", study_case);
 
   switch (study_case)
   {
@@ -213,7 +213,7 @@ coalesce (void *bp)
     return prev;
     break;
   default:
-  printf("ERROR COALESCE STUDY CASE\n");
+  //printf("ERROR COALESCE STUDY CASE\n");
     break;
   }
   return NULL;
@@ -299,7 +299,7 @@ malloc (size_t size)
 
     //New Epilogue Header
     PUT((candidate_bp + alloc_size - WSIZE), 1);
-    printf("EN SAH");
+    //printf("EN SAH");
 
     candidate_bp = coalesce(candidate_bp);
   } else {
