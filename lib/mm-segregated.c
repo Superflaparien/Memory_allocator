@@ -178,7 +178,6 @@ coalesce (void *bp)
 
   void *prev;
 
-  printf("Study case %d\n", study_case);
 
   switch (study_case)
   {
@@ -243,12 +242,10 @@ void removeBlockFromList(void *bp){
           found = 1;
         }
       }
-  
-  // if (found == 0) {printf("REMOVE BLOCK FROM LIST ERROR \n");}
+
 
   SET_NEXT_FREE_BLOCK(prevBlock, GET_NEXT_FREE_BLOCK(bp));
 
-  //printf("IN PROGRAM : free_list + i * DSIZE = %p\n", (free_list + i * DSIZE));
 
 }
 
@@ -286,7 +283,6 @@ malloc (size_t size)
   
   if (candidate_bp == NULL)
   {
-    printf("NEED MORE ALLOC SPACE\n");
     size_t alloc_size = MAX(adjusted_size, CHUNKSIZE);
     void *heap_end = mem_sbrk(alloc_size);
     if (heap_end == (void*)-1) {return NULL;}
