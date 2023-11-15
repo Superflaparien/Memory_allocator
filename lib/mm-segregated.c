@@ -126,7 +126,7 @@ int mm_init(void) {
 
     // Set up the prologue header and footer
     PUT((free_list + FREELIST_SIZE * DSIZE), 3);          // Prologue header
-    PUT((free_list + WSIZE + FREELIST_SIZE*DSIZE + CHUNKSIZE), 1);  // Epilogue Header
+    PUT((free_list + WSIZE + FREELIST_SIZE*DSIZE + CHUNKSIZE), PACK(0,1));  // Epilogue Header
 
 
     for (int i = 0; i < FREELIST_SIZE; i++)
@@ -225,9 +225,6 @@ void setBlockInCorrectList(void *bp) {
 
   SET_NEXT_FREE_BLOCK(bp, GET_NEXT_FREE_BLOCK(free_list + i*DSIZE));
   SET_NEXT_FREE_BLOCK(free_list + i*DSIZE, bp);
-
-
-  // SET_NEXT_FREE_BLOCK(free_list + 8*DSIZE, first_free_block);
 }
 
 void removeBlockFromList(void *bp){
@@ -247,7 +244,7 @@ void removeBlockFromList(void *bp){
         }
       }
   
-  //if (found == 0) {printf("REMOVE BLOCK FROM LIST ERROR \n");}
+  // if (found == 0) {printf("REMOVE BLOCK FROM LIST ERROR \n");}
 
   SET_NEXT_FREE_BLOCK(prevBlock, GET_NEXT_FREE_BLOCK(bp));
 
@@ -279,20 +276,17 @@ malloc (size_t size)
 
   void *candidate_bp = NULL;
 
-  printf("size = %ld \n", size);
 
   while (list_id < FREELIST_SIZE && candidate_bp == NULL)
   {
     candidate_bp = get_allocated_space(adjusted_size, list_id);
 
-
-    printf("list = %d\n", list_id);
     list_id++;
   }
   
   if (candidate_bp == NULL)
   {
-    printf("NO CANDIDATES FOUND");
+    printf("NEED MORE ALLOC SPACE\n");
     size_t alloc_size = MAX(adjusted_size, CHUNKSIZE);
     void *heap_end = mem_sbrk(alloc_size);
     if (heap_end == (void*)-1) {return NULL;}
@@ -303,15 +297,14 @@ malloc (size_t size)
       PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 1));
 
     //New Epilogue Header
-    PUT((candidate_bp + alloc_size - WSIZE), 1);
-    //printf("EN SAH");
+    PUT((candidate_bp + alloc_size - WSIZE), PACK(0,1));
 
     candidate_bp = coalesce(candidate_bp);
   } else {
     removeBlockFromList(candidate_bp);
   }
 
-  if (GET_SIZE(HEADER_POINTER(candidate_bp)) >= adjusted_size + MINSIZE)
+  if (GET_SIZE(HEADER_POINTER(candidate_bp)) > (adjusted_size + MINSIZE))
   {
     size_t total_size_before_split = GET_SIZE(HEADER_POINTER(candidate_bp));
     //SPLIT
@@ -319,23 +312,31 @@ malloc (size_t size)
     PUT(HEADER_POINTER(candidate_bp), 
       PACK(adjusted_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 1));
     //update the HEADER and FOOTER of the free block
-    size_t new_block_size = GET_SIZE(HEADER_POINTER(candidate_bp)) - adjusted_size;
-    PUT(candidate_bp + adjusted_size, 
-      PACK(new_block_size, 2));
+    size_t new_block_size = total_size_before_split - adjusted_size;
+    PUT(HEADER_POINTER(NEXT_BLKP(candidate_bp)), 
+      PACK(new_block_size, 2)); //2
 
-    PUT(candidate_bp + total_size_before_split - WSIZE, 
-      PACK(new_block_size, 0));
+    PUT(FOOTER_POINTER(NEXT_BLKP(candidate_bp)), 
+      PACK(new_block_size, 0)); //0
     //insert the newly created free block into the free block linked list
-    setBlockInCorrectList(candidate_bp + adjusted_size + WSIZE);
+    setBlockInCorrectList(NEXT_BLKP(candidate_bp));
   } else{
     //If the free block is not split, the HEADER needs to be updated to turn a free block to an allocated block. 
+    int metadata = 1;
+    if (GET_PREV_ALLOC(HEADER_POINTER(candidate_bp))) {metadata+=2;}
+
     PUT(HEADER_POINTER(candidate_bp), 
-      PACK(GET_SIZE(candidate_bp), GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 0x1));
+      PACK(GET_SIZE(HEADER_POINTER(candidate_bp)), metadata));
   }
 
   //The prev bit of the next block should be set to 1.
   char* next_block_header = HEADER_POINTER(NEXT_BLKP(candidate_bp));
-  PUT(next_block_header, PACK(GET_SIZE(next_block_header), GET_ALLOC(next_block_header) + 0x2));
+
+  int metadata = 2;
+  if (GET_ALLOC(next_block_header) == 1) metadata+=1;
+
+  PUT(next_block_header, PACK(GET_SIZE(next_block_header), metadata));
+
   
   
   return candidate_bp;

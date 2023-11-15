@@ -39,12 +39,12 @@ TEST (unittest, alloc_1)
       << "Check size after split";
   ASSERT_EQ (GET_ALLOC (HDRP (b)), GET_ALLOC (FTRP (b)))
       << "Check FOOTER after split";
-  ASSERT_EQ (GET_ALLOC (FTRP (b) + WSIZE), 1) << "Check EPILOGUE HEADER";
-  ASSERT_EQ (GET_PREV_ALLOC (FTRP (b) + WSIZE), 0) << "Check EPILOGUE HEADER";
+  ASSERT_EQ (GET_ALLOC (FTRP (b) + WSIZE), 1) << "Check EPILOGUE HEADER 1";
+  ASSERT_EQ (GET_PREV_ALLOC (FTRP (b) + WSIZE), 0) << "Check EPILOGUE HEADER 2";
   ASSERT_EQ (NEXT_FREE_BLOCK (free_list_end - 2 * DSIZE), b)
-      << "Check freelist";
+      << "Check freelist 1";
   ASSERT_EQ (NEXT_FREE_BLOCK (free_list_end - DSIZE), nullptr)
-      << "Check freelist";
+      << "Check freelist 2";
 
   mem_deinit ();
 }
@@ -59,8 +59,8 @@ TEST (unittest, alloc_1_large)
   char *free_list_end = free_list + FREELIST_SIZE * DSIZE;
   ASSERT_EQ (ret, 0);
   char *a = (char *)mm_malloc (s);
-  ASSERT_EQ (GET_PREV_ALLOC(HDRP(NEXT_BLKP(a))), 2) << "Check prev alloc bit when no split";
-  ASSERT_EQ (GET_PREV_ALLOC(epilogue), 2) << "Check prev alloc bit when no split";
+  ASSERT_EQ (GET_PREV_ALLOC(HDRP(NEXT_BLKP(a))), 2) << "Check prev alloc bit when no split 1";
+  ASSERT_EQ (GET_PREV_ALLOC(epilogue), 2) << "Check prev alloc bit when no split 2";
   mem_deinit ();
 }
 
