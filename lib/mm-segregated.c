@@ -368,7 +368,7 @@ free (void *ptr)
     //Update HEADER & FOOTER of block
     PUT(head_ptr, 
       PACK(GET_SIZE(head_ptr), GET_PREV_ALLOC(head_ptr)));
-    PUT(FOOTER_POINTER(ptr), 0);
+    PUT(FOOTER_POINTER(ptr), PACK(GET_SIZE(head_ptr), 0));
 
     //Update HEADER of NEXT block
     PUT(HEADER_POINTER(NEXT_BLKP(ptr)),
