@@ -178,7 +178,7 @@ coalesce (void *bp)
 
   void *prev;
 
-  //printf("Case %d\n", study_case);
+  printf("Study case %d\n", study_case);
 
   switch (study_case)
   {
@@ -213,7 +213,7 @@ coalesce (void *bp)
     return prev;
     break;
   default:
-  //printf("ERROR COALESCE STUDY CASE\n");
+  printf("ERROR COALESCE STUDY CASE\n");
     break;
   }
   return NULL;
@@ -294,10 +294,14 @@ malloc (size_t size)
 
     // //Previous Epilogue header becomes new block Header
     PUT(HEADER_POINTER(candidate_bp), 
+      PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp))));
+    
+    //New FOOTER POINTER
+    PUT(FOOTER_POINTER(candidate_bp), 
       PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 1));
 
     //New Epilogue Header
-    PUT((candidate_bp + alloc_size - WSIZE), PACK(0,1));
+    PUT((HEADER_POINTER(NEXT_BLKP(candidate_bp))), PACK(0,1));
 
     candidate_bp = coalesce(candidate_bp);
   } else {
@@ -360,16 +364,17 @@ void
 free (void *ptr)
 {
   if(ptr != NULL) {
+    void* head_ptr = HEADER_POINTER(ptr);
     //Update HEADER & FOOTER of block
-    PUT(HEADER_POINTER(ptr), 
-      PACK(GET_SIZE(HEADER_POINTER(ptr)), GET_PREV_ALLOC(HEADER_POINTER(ptr))));
+    PUT(head_ptr, 
+      PACK(GET_SIZE(head_ptr), GET_PREV_ALLOC(head_ptr)));
     PUT(FOOTER_POINTER(ptr), 0);
 
     //Update HEADER of NEXT block
     PUT(HEADER_POINTER(NEXT_BLKP(ptr)),
       PACK(GET_SIZE(HEADER_POINTER(NEXT_BLKP(ptr))), GET_ALLOC(HEADER_POINTER(NEXT_BLKP(ptr)))));
 
-      coalesce(ptr);
+    coalesce(ptr);
   }
 }
 
