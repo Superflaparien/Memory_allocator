@@ -359,6 +359,18 @@ void *get_allocated_space(size_t size, int list_index){
 void
 free (void *ptr)
 {
+  if(ptr != NULL) {
+    //Update HEADER & FOOTER of block
+    PUT(HEADER_POINTER(ptr), 
+      PACK(GET_SIZE(HEADER_POINTER(ptr)), GET_PREV_ALLOC(HEADER_POINTER(ptr))));
+    PUT(FOOTER_POINTER(ptr), 0);
+
+    //Update HEADER of NEXT block
+    PUT(HEADER_POINTER(NEXT_BLKP(ptr)),
+      PACK(GET_SIZE(HEADER_POINTER(NEXT_BLKP(ptr))), GET_ALLOC(HEADER_POINTER(NEXT_BLKP(ptr)))));
+
+      coalesce(ptr);
+  }
 }
 
 /**
