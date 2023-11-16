@@ -12,7 +12,7 @@
  * If you want debugging output, use the following macro.  When you hand
  * in, remove the #define DEBUG line.
  */
-// #define DEBUG
+#define DEBUG
 #ifdef DEBUG
 #define dbg_printf(...) printf (__VA_ARGS__)
 #define dbg_checkheap(x) mm_checkheap (x)
@@ -162,7 +162,7 @@ void fuseBlockWithNext(void *bp);
 void *
 coalesce (void *bp)
 {
-  int study_case;
+  int study_case = 0;
 
   int isNextBlockAllocated = GET_ALLOC(HEADER_POINTER(NEXT_BLKP(bp)));
   int isPrevBlockAllocated = GET_PREV_ALLOC(HEADER_POINTER(bp));
@@ -220,33 +220,36 @@ coalesce (void *bp)
 
 void setBlockInCorrectList(void *bp) {
   int size = GET_SIZE(HEADER_POINTER(bp));
-  int i = MIN(FREELIST_SIZE-1, (int) (log(size)/log(2) - 4));
+  int i = MIN(FREELIST_SIZE-1, (int) (floor(log(size)/log(2)) - 4));
 
   SET_NEXT_FREE_BLOCK(bp, GET_NEXT_FREE_BLOCK(free_list + i*DSIZE));
   SET_NEXT_FREE_BLOCK(free_list + i*DSIZE, bp);
+  
 }
 
 void removeBlockFromList(void *bp){
+  
   int size = GET_SIZE(HEADER_POINTER(bp));
   int i = MIN(FREELIST_SIZE-1, (int) (floor(log(size)/log(2)) - 4));
 
   void *prevBlock = free_list + i * DSIZE;
   int found = 0;
+  if (GET_NEXT_FREE_BLOCK(prevBlock) == bp)
+  {
+    SET_NEXT_FREE_BLOCK(prevBlock, GET_NEXT_FREE_BLOCK(bp));
+    return;
+  }
 
-  for(void *block = GET_NEXT_FREE_BLOCK(free_list + i * DSIZE); 
-      !(block == NULL || found);
-      block = GET_NEXT_FREE_BLOCK(block)) 
-      {
-        if (GET_NEXT_FREE_BLOCK(block) == bp) {
-          prevBlock == block;
-          found = 1;
-        }
-      }
+  void *test_bp = GET_NEXT_FREE_BLOCK(prevBlock);
 
-
+  while (test_bp != bp && test_bp != NULL)
+  {
+    prevBlock = test_bp;
+    test_bp = GET_NEXT_FREE_BLOCK(test_bp);
+  }
+  
+  
   SET_NEXT_FREE_BLOCK(prevBlock, GET_NEXT_FREE_BLOCK(bp));
-
-
 }
 
 void fuseBlockWithNext(void *bp){
@@ -269,7 +272,7 @@ malloc (size_t size)
 
   size_t adjusted_size = ALIGN(MAX(MINSIZE, size + WSIZE));
 
-  int list_id = MIN(FREELIST_SIZE-1, (int) (log(adjusted_size)/log(2) - 4)); //TOWAS log(size)
+  int list_id = MIN(FREELIST_SIZE-1, (int) (floor(log(adjusted_size)/log(2)) - 4)); 
 
   void *candidate_bp = NULL;
 
@@ -288,18 +291,19 @@ malloc (size_t size)
     if (heap_end == (void*)-1) {return NULL;}
     candidate_bp = heap_end;
 
-    // //Previous Epilogue header becomes new block Header
+    //Previous Epilogue header becomes new block Header
     PUT(HEADER_POINTER(candidate_bp), 
       PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp))));
     
     //New FOOTER POINTER
     PUT(FOOTER_POINTER(candidate_bp), 
-      PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 1));
+      PACK(alloc_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp))));
 
     //New Epilogue Header
     PUT((HEADER_POINTER(NEXT_BLKP(candidate_bp))), PACK(0,1));
 
     candidate_bp = coalesce(candidate_bp);
+    removeBlockFromList(candidate_bp);
   } else {
     removeBlockFromList(candidate_bp);
   }
@@ -307,10 +311,12 @@ malloc (size_t size)
   if (GET_SIZE(HEADER_POINTER(candidate_bp)) > (adjusted_size + MINSIZE))
   {
     size_t total_size_before_split = GET_SIZE(HEADER_POINTER(candidate_bp));
+    
     //SPLIT
     //update the HEADER of the allocated block
     PUT(HEADER_POINTER(candidate_bp), 
       PACK(adjusted_size, GET_PREV_ALLOC(HEADER_POINTER(candidate_bp)) + 1));
+    
     //update the HEADER and FOOTER of the free block
     size_t new_block_size = total_size_before_split - adjusted_size;
     PUT(HEADER_POINTER(NEXT_BLKP(candidate_bp)), 
@@ -318,6 +324,7 @@ malloc (size_t size)
 
     PUT(FOOTER_POINTER(NEXT_BLKP(candidate_bp)), 
       PACK(new_block_size, 0)); //0
+
     //insert the newly created free block into the free block linked list
     setBlockInCorrectList(NEXT_BLKP(candidate_bp));
   } else{
@@ -337,8 +344,6 @@ malloc (size_t size)
 
   PUT(next_block_header, PACK(GET_SIZE(next_block_header), metadata));
 
-  
-  
   return candidate_bp;
 }
 
@@ -359,6 +364,7 @@ void *get_allocated_space(size_t size, int list_index){
 void
 free (void *ptr)
 {
+  
   if(ptr != NULL) {
     void* head_ptr = HEADER_POINTER(ptr);
     //Update HEADER & FOOTER of block
@@ -371,7 +377,7 @@ free (void *ptr)
       PACK(GET_SIZE(HEADER_POINTER(NEXT_BLKP(ptr))), GET_ALLOC(HEADER_POINTER(NEXT_BLKP(ptr)))));
 
     coalesce(ptr);
-  }
+  } //TODO Remove when trace works
 }
 
 /**
@@ -471,4 +477,5 @@ aligned (const void *p)
 void
 mm_checkheap (int lineno)
 {
+  
 }
